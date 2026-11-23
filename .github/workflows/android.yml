@@ -18,11 +18,23 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # The runner already ships the Android SDK; install only what this project asks for.
+      # The runner already has an Android SDK, but sdkmanager is not always on PATH.
+      - name: Locate the Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          for d in "$SDK"/cmdline-tools/*/bin "$SDK"/tools/bin; do
+            if [ -d "$d" ]; then echo "$d" >> "$GITHUB_PATH"; fi
+          done
+          ls "$SDK" || true
+
+      # Best effort: if this cannot run, Gradle's own SDK handler fetches what the build needs.
       - name: Install SDK packages
         run: |
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "build-tools;34.0.0" "platform-tools"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" > /dev/null 2>&1 || true
+          sdkmanager --list_installed 2>/dev/null | head -20 || true
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace --no-daemon
