@@ -25,7 +25,8 @@
       "sha256": "1e76186a6a678ecb71ea3d41d13ccbda66975cb26f5507a9a4ed8aa43aa99468",
       "repoUrl": "https://github.com/vasudev-work/nijatva-gallery",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": "c9cb46af729c2a412da8f06debffd679eb365e1886c8751075d6e5251069ba16"
     },
     {
       "id": "nijatva-browser",
@@ -54,7 +55,8 @@
       "sha256": "1dc41f0e5eec948b17788f3362c31efa908b32b4e80d1b40d82b680b86110b0f",
       "repoUrl": "https://github.com/vasudev-work/nijatva-browser",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": "9067021142c0ff0db21c1a0d04931d037da6b6bdbd60315172a543dde2df9e11"
     },
     {
       "id": "nijatva-camera",
@@ -78,7 +80,8 @@
       "sha256": "a6517ebd2fae200d5c061949ee263dcd8d11bf47b50c690d3a39b52dee872af6",
       "repoUrl": "https://github.com/vasudev-work/nijatva-camera",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": "74b2fa137066c6ed0ab1812691edcb5aec4e876e1947f7f4fba5e1a18c460cfe"
     },
     {
       "id": "nijatva-dialer",
@@ -108,7 +111,8 @@
       "sha256": "b3b6f05f1003632ae731568db5caa9a35c49c6e873f93672a4d3b03228edc95c",
       "repoUrl": "https://github.com/vasudev-work/nijatva-dialer",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": "728f28ac5f8766cbf804cb05eaf95a98e858883f784ba85c90a16217e98620d9"
     },
     {
       "id": "nijatva-contacts",
@@ -133,7 +137,8 @@
       "sha256": "1809e7f54a4268b20615b2942d616fdb94f79b7f84bf42e631f28963e44b74eb",
       "repoUrl": "https://github.com/vasudev-work/nijatva-contacts",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": "728f28ac5f8766cbf804cb05eaf95a98e858883f784ba85c90a16217e98620d9"
     },
     {
       "id": "nijatva-messages",
@@ -159,7 +164,8 @@
       "sha256": "d8f7f0a8b099db999aca1ee93c410af0617d2242d724e118d43c737d3c08e8ad",
       "repoUrl": "https://github.com/vasudev-work/nijatva-messages",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": "728f28ac5f8766cbf804cb05eaf95a98e858883f784ba85c90a16217e98620d9"
     },
     {
       "id": "nijatva-music",
@@ -185,7 +191,8 @@
       "sha256": "f37ba70019d882582388735c275cdea14978a008e8937e82b6310299db3e22cd",
       "repoUrl": "https://github.com/vasudev-work/nijatva-music-player",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": "378055165ad110783f4a55791ff19f7b1b02764593bb9711376d618f3449af42"
     },
     {
       "id": "nijatva-file",
@@ -208,7 +215,8 @@
       "sha256": "",
       "repoUrl": "https://github.com/vasudev-work/nijatva-file",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": ""
     },
     {
       "id": "nijatva-photo-editor",
@@ -231,7 +239,8 @@
       "sha256": "bce46bb29315e5b00c01b99c93de6f26880457374a5885d29673b2ea565f401c",
       "repoUrl": "https://github.com/vasudev-work/nijatva-photo-editor",
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": "32ef7fb704c1ad0666a0177dd69d81167797963d45297e1b06523bedf1d5927d"
     },
     {
       "id": "nijatva-appstore",
@@ -256,7 +265,8 @@
       "repoUrl": "",
       "self": true,
       "tier": "official",
-      "publisher": "Nijatva"
+      "publisher": "Nijatva",
+      "signerSha256": ""
     },
     {
       "id": "newpipe",
@@ -281,7 +291,8 @@
       "sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192",
       "repoUrl": "https://github.com/TeamNewPipe/NewPipe",
       "tier": "community",
-      "publisher": "Team NewPipe"
+      "publisher": "Team NewPipe",
+      "signerSha256": "cb84069bd68116bafae5ee4ee5b08a567aa6d898404e7cb12f9e756df5cf5cab"
     },
     {
       "id": "fdroid",
@@ -306,7 +317,8 @@
       "sha256": "605479594b0b372427ca624840f35de3d65fadfbc9d14acf4904191fa83a0ab5",
       "repoUrl": "https://github.com/f-droid/fdroidclient",
       "tier": "community",
-      "publisher": "F-Droid"
+      "publisher": "F-Droid",
+      "signerSha256": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab"
     },
     {
       "id": "keepassdx",
@@ -331,7 +343,9 @@
       "sha256": "8aaac6a0c55a9de760147990856726e197efbbcdc5ce2f6bfb4d4ab2a3d65f74",
       "repoUrl": "https://github.com/Kunzisoft/KeePassDX",
       "tier": "community",
-      "publisher": "Kunzisoft"
+      "publisher": "Kunzisoft",
+      "signerSha256": "7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04"
     }
-  ]
+  ],
+  "keyId": "dd79e1374bd5861e"
 }

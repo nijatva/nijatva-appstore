@@ -15,6 +15,8 @@ data class CatalogSnapshot(
     val catalog: Catalog,
     val source: CatalogSource,
     val fetchedAt: Long?,
+    /** True when the bytes were signed by the key pinned in [CatalogSignature]. */
+    val verified: Boolean = false,
 )
 
 object CatalogUrls {
@@ -24,6 +26,9 @@ object CatalogUrls {
      */
     const val REMOTE =
         "https://raw.githubusercontent.com/nijatva/nijatva-appstore-catalog/main/catalog.json"
+
+    /** Detached signature for [REMOTE]: one base64 line. */
+    const val REMOTE_SIG = "$REMOTE.sig"
 }
 
 /**
@@ -33,6 +38,7 @@ object CatalogUrls {
 class CatalogRepository(private val context: Context) {
 
     private val cacheFile = File(context.filesDir, "catalog-cache.json")
+    private val cacheSigFile = File(context.filesDir, "catalog-cache.json.sig")
     private val etagFile = File(context.filesDir, "catalog-cache.etag")
 
     fun loadBundled(): Catalog = parse(readAsset("sample_apps.json"))
@@ -40,10 +46,15 @@ class CatalogRepository(private val context: Context) {
     fun loadCached(): CatalogSnapshot? {
         if (!cacheFile.exists()) return null
         return runCatching {
+            val bytes = cacheFile.readBytes()
+            val verified = cacheSigFile.exists() &&
+                CatalogSignature.verify(bytes, cacheSigFile.readText())
+            if (!verified) return null // a tampered cache is worth less than the bundled copy
             CatalogSnapshot(
-                catalog = parse(cacheFile.readText()),
+                catalog = parse(String(bytes)),
                 source = CatalogSource.CACHED,
                 fetchedAt = cacheFile.lastModified(),
+                verified = true,
             )
         }.getOrNull()
     }
@@ -65,11 +76,17 @@ class CatalogRepository(private val context: Context) {
             when (val code = connection.responseCode) {
                 304 -> loadCached() ?: CatalogSnapshot(loadBundled(), CatalogSource.BUNDLED, null)
                 in 200..299 -> {
-                    val body = connection.inputStream.bufferedReader().use { it.readText() }
-                    val parsed = parse(body) // throws on a malformed body, cache untouched
-                    cacheFile.writeText(body)
+                    val body = connection.inputStream.readBytes()
+                    val signature = readSignature(sigUrl(url))
+                        ?: throw IllegalStateException("Catalogue has no signature")
+                    if (!CatalogSignature.verify(body, signature)) {
+                        throw IllegalStateException("Catalogue signature did not verify")
+                    }
+                    val parsed = parse(String(body)) // throws on a malformed body, cache untouched
+                    cacheFile.writeBytes(body)
+                    cacheSigFile.writeText(signature)
                     connection.getHeaderField("ETag")?.let { etagFile.writeText(it) }
-                    CatalogSnapshot(parsed, CatalogSource.REMOTE, System.currentTimeMillis())
+                    CatalogSnapshot(parsed, CatalogSource.REMOTE, System.currentTimeMillis(), verified = true)
                 }
                 else -> throw IllegalStateException("HTTP $code")
             }
@@ -77,6 +94,23 @@ class CatalogRepository(private val context: Context) {
             connection.disconnect()
         }
     }
+
+    /** catalog.json -> catalog.json.sig */
+    private fun sigUrl(url: String): String = if (url.endsWith(".json")) "$url.sig" else "$url.sig"
+
+    private fun readSignature(url: String): String? = runCatching {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 20_000
+            instanceFollowRedirects = true
+        }
+        try {
+            if (connection.responseCode !in 200..299) return null
+            connection.inputStream.bufferedReader().use { it.readText() }.trim()
+        } finally {
+            connection.disconnect()
+        }
+    }.getOrNull()
 
     fun loadDeveloper(): Developer {
         val o = JSONObject(readAsset("developer.json"))
@@ -129,6 +163,7 @@ class CatalogRepository(private val context: Context) {
                         sha256 = o.optString("sha256"),
                         self = o.optBoolean("self", false),
                         repoUrl = o.optString("repoUrl"),
+                        signerSha256 = o.optString("signerSha256"),
                         tier = o.optString("tier", "official"),
                         publisher = o.optString("publisher", "Nijatva"),
                     )

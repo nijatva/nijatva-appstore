@@ -165,7 +165,9 @@ fun AppDetailsScreen(
                 else MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Text(
-                    text = if (app.isOfficial) {
+                    text = if (app.isOfficial && app.signerSha256.isNotBlank()) {
+                        "Official Nijatva build · SHA-256 and signing key checked before install"
+                    } else if (app.isOfficial) {
                         "Official Nijatva build · SHA-256 checked before the installer sees it"
                     } else {
                         "Community build by ${app.publisher} · SHA-256 checked, but not a Nijatva build"

@@ -52,6 +52,7 @@ fun StoreScreen(
     val fetchedAt by viewModel.fetchedAt.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val refreshError by viewModel.refreshError.collectAsStateWithLifecycle()
+    val verified by viewModel.catalogueVerified.collectAsStateWithLifecycle()
     var selectedCategory by remember { mutableStateOf<String?>(null) }
 
     // The store's own row lives in the catalogue for updates only; the list shows apps.
@@ -95,6 +96,7 @@ fun StoreScreen(
                 fetchedAt = fetchedAt,
                 refreshing = refreshing,
                 error = refreshError,
+                verified = verified,
                 onRefresh = { viewModel.refreshCatalog() },
             )
         }
@@ -216,6 +218,7 @@ private fun CatalogueStatusRow(
     fetchedAt: Long?,
     refreshing: Boolean,
     error: String?,
+    verified: Boolean,
     onRefresh: () -> Unit,
 ) {
     val label = when (source) {
@@ -232,7 +235,7 @@ private fun CatalogueStatusRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = label,
+                text = if (verified) "$label · signed" else label,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

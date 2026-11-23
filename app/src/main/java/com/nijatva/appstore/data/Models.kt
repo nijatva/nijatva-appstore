@@ -21,6 +21,8 @@ data class CatalogApp(
     val self: Boolean = false,
     val repoUrl: String = "",
     /** "official" for the Nijatva suite, "community" for anything else. */
+    /** SHA-256 of the certificate that must have signed this APK, hex. Empty means unchecked. */
+    val signerSha256: String = "",
     val tier: String = "official",
     val publisher: String = "Nijatva",
 ) {

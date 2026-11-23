@@ -54,6 +54,10 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     private val _fetchedAt = MutableStateFlow<Long?>(null)
     val fetchedAt: StateFlow<Long?> = _fetchedAt.asStateFlow()
 
+    private val _verified = MutableStateFlow(false)
+    /** True when the catalogue on screen was signed by the key pinned in the app. */
+    val catalogueVerified: StateFlow<Boolean> = _verified.asStateFlow()
+
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 
@@ -71,6 +75,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                 _catalog.value = cached.catalog
                 _source.value = CatalogSource.CACHED
                 _fetchedAt.value = cached.fetchedAt
+                _verified.value = cached.verified
             } else {
                 _catalog.value = catalogRepo.loadBundled()
                 _source.value = CatalogSource.BUNDLED
@@ -92,6 +97,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                     _catalog.value = snapshot.catalog
                     _source.value = snapshot.source
                     _fetchedAt.value = snapshot.fetchedAt
+                    _verified.value = snapshot.verified
                     _refreshError.value = null
                     refreshInstalled()
                 }
@@ -148,6 +154,26 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                     setState(app.id, InstallState.Downloading(percent))
                 }
                 setState(app.id, InstallState.Verifying)
+                // The hash proves the file matches the catalogue; this proves the catalogue's
+                // claim about who signed it. Empty means the entry predates signing.
+                if (app.signerSha256.isNotBlank()) {
+                    val actual = ApkInspector.archiveCertificate(getApplication(), file.absolutePath)
+                    if (actual == null) {
+                        file.delete()
+                        setState(app.id, InstallState.Failed("Could not read the APK's signing certificate"))
+                        return@launch
+                    }
+                    if (!actual.equals(app.signerSha256, ignoreCase = true)) {
+                        file.delete()
+                        setState(
+                            app.id,
+                            InstallState.Failed(
+                                "Signed by a different key than the catalogue lists — file deleted"
+                            ),
+                        )
+                        return@launch
+                    }
+                }
                 pendingFile = file
 
                 if (!installer.canRequestInstall()) {
